@@ -1,0 +1,511 @@
+@import "tailwindcss";
+
+:root {
+  --bg-deep: #06130d;
+  --bg-panel: rgba(11, 29, 21, 0.9);
+  --border-subtle: rgba(110, 231, 183, 0.22);
+  --border-gold: rgba(234, 179, 8, 0.34);
+  --gold-primary: #eab308;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-deep);
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% 0%, rgba(16, 185, 129, 0.09) 0%, transparent 65%),
+    radial-gradient(circle at 88% 92%, rgba(234, 179, 8, 0.06) 0%, transparent 45%),
+    linear-gradient(180deg, #06130d 0%, #091c13 55%, #05100b 100%);
+  color: #ecfdf5;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.font-mono-tabular {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft Luxury Structural Surface */
+.glass-panel {
+  background: var(--bg-panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid var(--border-subtle);
+  box-shadow: 0 18px 38px -18px rgba(0, 0, 0, 0.65);
+}
+
+/* Precision 4x4 Slot Cabinet Base */
+.slot-cabinet {
+  background: linear-gradient(165deg, #0e271c 0%, #081912 100%);
+  border: 1.5px solid rgba(110, 231, 183, 0.28);
+  box-shadow:
+    inset 0 0 24px rgba(0, 0, 0, 0.45),
+    0 12px 26px -12px rgba(0, 0, 0, 0.58);
+  position: relative;
+  overflow: hidden;
+}
+
+/* 10 Distinct Per-Game Cabinet Models */
+.slot-cabinet.cabinet-model-royal-taash {
+  background: radial-gradient(circle at 50% 35%, #153929 0%, #0c2419 72%, #081912 100%);
+  border-color: rgba(217, 175, 86, 0.4);
+}
+
+.slot-cabinet.cabinet-model-abyssal-kraken {
+  background: radial-gradient(circle at 50% 35%, #113049 0%, #091d2e 72%, #06131f 100%);
+  border-color: rgba(125, 211, 252, 0.36);
+}
+
+.slot-cabinet.cabinet-model-tropical-jungle {
+  background: radial-gradient(circle at 50% 35%, #163d28 0%, #0c2618 72%, #081910 100%);
+  border-color: rgba(110, 231, 183, 0.36);
+}
+
+.slot-cabinet.cabinet-model-aztec-ape {
+  background: radial-gradient(circle at 50% 35%, #2f2612 0%, #1c170b 72%, #110e07 100%);
+  border-color: rgba(252, 211, 77, 0.38);
+}
+
+.slot-cabinet.cabinet-model-bamboo-grove {
+  background: radial-gradient(circle at 50% 30%, #143627 0%, #0b2218 75%, #07160f 100%);
+  border-color: rgba(52, 211, 153, 0.34);
+}
+
+.slot-cabinet.cabinet-model-alpine-frost {
+  background: radial-gradient(circle at 50% 30%, #162e42 0%, #0d1d2b 75%, #08121b 100%);
+  border-color: rgba(147, 197, 253, 0.34);
+}
+
+.slot-cabinet.cabinet-model-coral-lagoon {
+  background: radial-gradient(circle at 50% 30%, #12363c 0%, #0a2227 75%, #061619 100%);
+  border-color: rgba(94, 234, 212, 0.34);
+}
+
+.slot-cabinet.cabinet-model-redwood-cedar {
+  background: radial-gradient(circle at 50% 30%, #2b2419 0%, #1b1710 75%, #110e0a 100%);
+  border-color: rgba(251, 191, 36, 0.32);
+}
+
+.slot-cabinet.cabinet-model-desert-oasis {
+  background: radial-gradient(circle at 50% 30%, #332515 0%, #20170d 75%, #140e08 100%);
+  border-color: rgba(251, 146, 60, 0.34);
+}
+
+.slot-cabinet.cabinet-model-biolume-cavern {
+  background: radial-gradient(circle at 50% 30%, #1f1e3d 0%, #131328 75%, #0b0b18 100%);
+  border-color: rgba(192, 132, 252, 0.34);
+}
+
+.slot-cabinet.tease-active {
+  border-color: rgba(234, 179, 8, 0.68);
+  box-shadow:
+    inset 0 0 26px rgba(234, 179, 8, 0.12),
+    0 0 22px rgba(234, 179, 8, 0.24);
+}
+
+/* Soft Bordered Reel Well */
+.reel-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0.24rem;
+  border-radius: 0.78rem;
+  background: rgba(6, 18, 13, 0.56);
+  border: 1.5px solid rgba(110, 231, 183, 0.22);
+  position: relative;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+@media (min-width: 640px) {
+  .reel-col {
+    gap: 0.35rem;
+    padding: 0.3rem;
+    border-radius: 0.85rem;
+  }
+}
+
+.slot-cabinet.cabinet-model-royal-taash .reel-col,
+.slot-cabinet.cabinet-model-aztec-ape .reel-col,
+.slot-cabinet.cabinet-model-desert-oasis .reel-col {
+  border-color: rgba(234, 179, 8, 0.26);
+}
+
+.slot-cabinet.cabinet-model-abyssal-kraken .reel-col,
+.slot-cabinet.cabinet-model-alpine-frost .reel-col {
+  border-color: rgba(125, 211, 252, 0.25);
+}
+
+.slot-cabinet.cabinet-model-coral-lagoon .reel-col {
+  border-color: rgba(94, 234, 212, 0.25);
+}
+
+.slot-cabinet.cabinet-model-biolume-cavern .reel-col {
+  border-color: rgba(192, 132, 252, 0.25);
+}
+
+.reel-col.anticipation {
+  border-color: rgba(234, 179, 8, 0.72);
+  background: linear-gradient(180deg, rgba(234, 179, 8, 0.1), rgba(217, 119, 6, 0.03), rgba(234, 179, 8, 0.1));
+  box-shadow: 0 0 14px rgba(234, 179, 8, 0.24), inset 0 0 10px rgba(234, 179, 8, 0.14);
+  animation: teaseBreath 0.75s infinite alternate ease-in-out;
+}
+
+@keyframes teaseBreath {
+  from { box-shadow: 0 0 10px rgba(234, 179, 8, 0.18), inset 0 0 8px rgba(234, 179, 8, 0.1); }
+  to { box-shadow: 0 0 18px rgba(234, 179, 8, 0.34), inset 0 0 12px rgba(234, 179, 8, 0.2); }
+}
+
+/* Symbol Tile Base & 4 Distinct Tile Geometries */
+.symbol-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 0.65rem;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.055) 0%, rgba(5, 16, 11, 0.58) 100%);
+  border: 1.5px solid rgba(148, 226, 194, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  user-select: none;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+  overflow: hidden;
+}
+
+.symbol-cell.tile-shape-cushion { border-radius: 1rem; }
+.symbol-cell.tile-shape-bevel { border-radius: 0.38rem 0.9rem 0.38rem 0.9rem; }
+.symbol-cell.tile-shape-arch { border-radius: 1.05rem 1.05rem 0.45rem 0.45rem; }
+.symbol-cell.tile-shape-classic { border-radius: 0.65rem; }
+
+.symbol-cell.is-taash-cell {
+  aspect-ratio: 4 / 5;
+  background: rgba(7, 22, 15, 0.54);
+  border: 1.5px solid rgba(217, 175, 86, 0.32);
+  border-radius: 0.65rem;
+  padding: 0.16rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  overflow: visible;
+}
+
+.symbol-cell.is-taash-cell.is-win {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1.5px solid rgba(52, 211, 153, 0.8);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.32);
+}
+
+.symbol-cell.is-taash-cell.is-scatter {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1.5px solid rgba(251, 191, 36, 0.85);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.32);
+}
+
+.symbol-cell.is-wonderful-cell {
+  aspect-ratio: 1 / 1;
+  background: rgba(7, 20, 14, 0.52);
+  border: 1.5px solid rgba(148, 226, 194, 0.28);
+  padding: 0.16rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.symbol-cell.is-wonderful-cell.is-win {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1.5px solid rgba(52, 211, 153, 0.8);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.32);
+}
+
+.symbol-cell.is-wonderful-cell.is-scatter {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1.5px solid rgba(251, 191, 36, 0.85);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.32);
+}
+
+.symbol-emoji {
+  font-size: clamp(1.22rem, 5vw, 1.85rem);
+  line-height: 1;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.4));
+  transition: transform 0.2s ease;
+}
+
+.reel-col.spinning .symbol-emoji {
+  animation: reelBlurSpin 0.12s infinite linear;
+  filter: blur(1.1px) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.45));
+}
+
+.reel-col.spinning .taash-card-inner,
+.reel-col.spinning .wonderful-tile {
+  animation: cardGlideSpin 0.16s infinite ease-in-out;
+  filter: blur(0.45px);
+}
+
+.reel-col.anticipation .symbol-emoji,
+.reel-col.anticipation .taash-card-inner,
+.reel-col.anticipation .wonderful-tile {
+  animation: reelBlurSlow 0.22s infinite ease-in-out;
+}
+
+@keyframes reelBlurSpin {
+  0% { transform: translateY(-24%) scaleY(1.12); opacity: 0.8; }
+  50% { transform: translateY(0%) scaleY(1.03); opacity: 1; }
+  100% { transform: translateY(24%) scaleY(1.12); opacity: 0.8; }
+}
+
+@keyframes cardGlideSpin {
+  0% { transform: translateY(-10%); opacity: 0.84; }
+  50% { transform: translateY(0%); opacity: 0.96; }
+  100% { transform: translateY(10%); opacity: 0.84; }
+}
+
+@keyframes reelBlurSlow {
+  0% { transform: translateY(-10%); }
+  50% { transform: translateY(0%); }
+  100% { transform: translateY(10%); }
+}
+
+.reel-col.stopped .symbol-cell {
+  animation: cellDropBounce 0.28s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+@keyframes cellDropBounce {
+  0% { transform: translateY(-12px) scale(0.95); }
+  65% { transform: translateY(2px) scale(1.02); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.symbol-cell.is-scatter:not(.is-taash-cell) {
+  background: radial-gradient(circle at center, rgba(251, 191, 36, 0.24) 0%, rgba(92, 45, 12, 0.5) 100%);
+  border: 1.5px solid #fbbf24;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.4), inset 0 0 8px rgba(251, 191, 36, 0.22);
+  animation: scatterPulse 1s infinite alternate ease-in-out;
+  z-index: 5;
+}
+
+@keyframes scatterPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.03); }
+}
+
+.symbol-cell.is-win:not(.is-taash-cell) {
+  background: radial-gradient(circle at center, rgba(16, 185, 129, 0.26) 0%, rgba(6, 78, 59, 0.58) 100%);
+  border: 1.5px solid #34d399;
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.45), inset 0 0 8px rgba(52, 211, 153, 0.22);
+  animation: winBounce 0.65s infinite alternate ease-in-out;
+  z-index: 4;
+}
+
+@keyframes winBounce {
+  from { transform: scale(1); }
+  to { transform: scale(1.03); }
+}
+
+.float-payout {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 30;
+  animation: floatUpFade 2.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes floatUpFade {
+  0% { opacity: 0; transform: translate(-50%, 10%) scale(0.84); }
+  12% { opacity: 1; transform: translate(-50%, -22%) scale(1.04); }
+  82% { opacity: 1; transform: translate(-50%, -44%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -72%) scale(0.96); }
+}
+
+.digit-char-pop {
+  animation: digitCharRoll 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes digitCharRoll {
+  0% { opacity: 0.55; transform: translateY(4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.btn-spin {
+  background: linear-gradient(135deg, #10b981 0%, #059669 55%, #047857 100%);
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, opacity 0.16s ease;
+}
+
+.btn-spin:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.btn-spin:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-spin:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-spin.free-mode {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
+  box-shadow: 0 8px 22px rgba(245, 158, 11, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* ============================================================================
+ * WESTERN 3600 WAYS CABINET STYLES (PG LOBBY — WILD BOUNTY 3600)
+ * ========================================================================== */
+
+.western-wood-panel {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.14) 0px,
+      rgba(0, 0, 0, 0.14) 2px,
+      transparent 2px,
+      transparent 28px
+    ),
+    linear-gradient(180deg, #5e3118 0%, #3f1f0e 45%, #2a1308 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 214, 140, 0.2),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.65),
+    0 12px 28px rgba(0, 0, 0, 0.65);
+}
+
+.western-reel-cabinet {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.18) 0px,
+      rgba(0, 0, 0, 0.18) 2px,
+      transparent 2px,
+      transparent 44px
+    ),
+    radial-gradient(ellipse at 50% 45%, #5b2e16 0%, #3a1b0b 62%, #241006 100%);
+  border: 3px solid #7c4421;
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.72),
+    inset 0 2px 2px rgba(253, 224, 71, 0.22),
+    0 16px 36px rgba(0, 0, 0, 0.75);
+}
+
+.western-reel-lane {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 10, 4, 0.72) 0%,
+    rgba(42, 20, 9, 0.45) 50%,
+    rgba(22, 10, 4, 0.78) 100%
+  );
+  border: 1px solid rgba(180, 105, 50, 0.26);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.western-iron-btn {
+  background: linear-gradient(180deg, #9ca3af 0%, #6b7280 48%, #4b5563 100%);
+  border: 2px solid #374151;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 2px rgba(0, 0, 0, 0.45),
+    0 4px 10px rgba(0, 0, 0, 0.55);
+}
+
+.western-spin-coin {
+  background: radial-gradient(circle at 32% 28%, #fef08a 0%, #f59e0b 48%, #b45309 85%, #78350f 100%);
+  border: 3px solid #fde047;
+  box-shadow:
+    inset 0 2px 6px rgba(255, 255, 255, 0.65),
+    inset 0 -4px 8px rgba(120, 53, 15, 0.8),
+    0 0 22px rgba(245, 158, 11, 0.55),
+    0 8px 18px rgba(0, 0, 0, 0.65);
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), filter 0.14s ease;
+}
+
+.western-spin-coin:hover:not(:disabled) {
+  transform: translateY(-1px) scale(1.03);
+  filter: brightness(1.08);
+}
+
+.western-spin-coin:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+}
+
+.western-symbol-blur {
+  animation: westernReelSpin 0.14s infinite linear;
+  filter: blur(1px);
+}
+
+@keyframes westernReelSpin {
+  0% { transform: translateY(-14%); opacity: 0.82; }
+  50% { transform: translateY(0%); opacity: 1; }
+  100% { transform: translateY(14%); opacity: 0.82; }
+}
+
+.western-cell-drop {
+  animation: westernCellDrop 0.24s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+@keyframes westernCellDrop {
+  0% { transform: translateY(-22px) scale(0.92); opacity: 0.7; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.western-transform-wild {
+  animation: westernGoldToWild 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes westernGoldToWild {
+  0% { transform: scale(0.82) rotateY(90deg); filter: brightness(2); }
+  60% { transform: scale(1.14) rotateY(0deg); filter: brightness(1.35); }
+  100% { transform: scale(1) rotateY(0deg); filter: brightness(1); }
+}
+
+@keyframes floatPayoutBanner {
+  0% { opacity: 0; transform: translate(-50%, -40%) scale(0.76); }
+  16% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+  84% { opacity: 1; transform: translate(-50%, -54%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -62%) scale(0.95); }
+}
+
+.western-win-popup {
+  animation: floatPayoutBanner 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(6, 19, 13, 0.7);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(110, 231, 183, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(110, 231, 183, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-col.spinning .symbol-emoji,
+  .reel-col.anticipation .symbol-emoji,
+  .reel-col.anticipation,
+  .symbol-cell.is-scatter,
+  .symbol-cell.is-win,
+  .western-symbol-blur,
+  .western-cell-drop,
+  .western-transform-wild,
+  .western-win-popup {
+    animation: none !important;
+  }
+}

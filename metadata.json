@@ -1,0 +1,6 @@
+{
+  "name": "Verdant 30 Arcade",
+  "description": "Nature 4x4 slot arcade with 30 themed rooms, guaranteed 2-scatter tease mechanics, free spins, and a virtual play-token wallet.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
