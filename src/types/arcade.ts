@@ -78,6 +78,7 @@ export interface GatewayUpiConfig {
 
 export type PaymentType = 'DEPOSIT' | 'WITHDRAW';
 export type PaymentStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+export type WithdrawMethod = 'UPI' | 'BANK';
 
 export interface PaymentRecord {
   id: string;
@@ -86,6 +87,7 @@ export interface PaymentRecord {
   playerMobile: string;
   type: PaymentType;
   gateway: PaymentGateway;
+  withdrawMethod?: WithdrawMethod;
   upiId: string;
   bankAccountNumber?: string;
   ifscCode?: string;

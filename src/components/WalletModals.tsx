@@ -7,6 +7,7 @@ import {
   PaymentGateway,
   UpiGatewayKey,
   WalletState,
+  WithdrawMethod,
 } from '../types/arcade';
 import { DEFAULT_PATTERN_RATES } from '../utils/slotEngine';
 import { formatRupees, roundRupees } from '../utils/formatCurrency';
@@ -25,10 +26,12 @@ interface WalletModalsProps {
   onInitiateDeposit: (amount: number, gateway: PaymentGateway, upiIdOverride?: string) => string | null;
   onUploadDepositProof: (paymentId: string, utrNumber: string, screenshotDataUrl: string) => void;
   onWithdrawRequest: (details: {
+    method: WithdrawMethod;
     amount: number;
-    accountHolderName: string;
-    bankAccountNumber: string;
-    ifscCode: string;
+    accountHolderName?: string;
+    upiId?: string;
+    bankAccountNumber?: string;
+    ifscCode?: string;
   }) => void;
   onAdminLogin: (adminId: string, passcode: string) => boolean;
   onAdminLogout: () => void;
@@ -190,8 +193,10 @@ export function WalletModals({
     screenshotDataUrl: string;
   } | null>(null);
 
-  // Withdraw form state (Bank Account + IFSC mandatory)
+  // Withdraw form state (Two types accepted: UPI ID or Bank Account + IFSC)
+  const [withdrawMethod, setWithdrawMethod] = useState<WithdrawMethod>('UPI');
   const [withdrawAmount, setWithdrawAmount] = useState<string>('50');
+  const [withdrawUpiId, setWithdrawUpiId] = useState<string>('');
   const [accountHolderName, setAccountHolderName] = useState<string>('');
   const [bankAccountNumber, setBankAccountNumber] = useState<string>('');
   const [ifscCode, setIfscCode] = useState<string>('');
@@ -333,6 +338,7 @@ export function WalletModals({
       (p.playerAccountId ?? '').toLowerCase().includes(q) ||
       p.playerEmail.toLowerCase().includes(q) ||
       p.referenceId.toLowerCase().includes(q) ||
+      (p.upiId ?? '').toLowerCase().includes(q) ||
       (p.bankAccountNumber ?? '').toLowerCase().includes(q) ||
       (p.ifscCode ?? '').toLowerCase().includes(q)
     );
@@ -565,6 +571,24 @@ export function WalletModals({
       );
       return;
     }
+
+    if (withdrawMethod === 'UPI') {
+      const cleanUpi = withdrawUpiId.trim();
+      if (!/^[a-zA-Z0-9._-]{2,64}@[a-zA-Z0-9.-]{2,32}$/.test(cleanUpi)) {
+        setWithdrawError('Enter a valid UPI ID (e.g. name@paytm or 9876543210@ybl).');
+        return;
+      }
+      setWithdrawError('');
+      onWithdrawRequest({
+        method: 'UPI',
+        amount: amt,
+        upiId: cleanUpi,
+        accountHolderName: accountHolderName.trim() || undefined,
+      });
+      onClose();
+      return;
+    }
+
     const cleanHolder = accountHolderName.trim();
     if (cleanHolder.length < 2) {
       setWithdrawError('Enter the Bank Account Holder Name.');
@@ -582,6 +606,7 @@ export function WalletModals({
     }
     setWithdrawError('');
     onWithdrawRequest({
+      method: 'BANK',
       amount: amt,
       accountHolderName: cleanHolder,
       bankAccountNumber: cleanAcc,
@@ -1246,9 +1271,11 @@ export function WalletModals({
                                 {p.type === 'DEPOSIT' ? '+' : '-'}₹{p.amount.toLocaleString()}
                               </span>
                             </div>
-                            {p.type === 'WITHDRAW' && p.bankAccountNumber ? (
+                            {p.type === 'WITHDRAW' ? (
                               <div className="text-[11px] text-amber-200/80 font-mono-tabular truncate">
-                                {p.createdAt} · A/C {p.bankAccountNumber} · IFSC {p.ifscCode} · Ref: {p.referenceId}
+                                {p.bankAccountNumber
+                                  ? `${p.createdAt} · A/C ${p.bankAccountNumber} · IFSC ${p.ifscCode} · Ref: ${p.referenceId}`
+                                  : `${p.createdAt} · UPI: ${p.upiId} · Ref: ${p.referenceId}`}
                               </div>
                             ) : (
                               <div className="flex items-center gap-2 flex-wrap text-[11px] text-emerald-300/75 font-mono-tabular">
@@ -1308,14 +1335,14 @@ export function WalletModals({
         </div>
       )}
 
-      {/* WITHDRAW MODAL (BANK ACCOUNT & IFSC MANDATORY · BONUS EXCLUDED) */}
+      {/* WITHDRAW MODAL (TWO TYPES: UPI ID OR BANK ACCOUNT + IFSC · BONUS EXCLUDED) */}
       {activeModal === 'withdraw' && (
         <div className="glass-panel rounded-3xl max-w-md w-full p-6 border border-rose-400/25 shadow-2xl my-auto">
           <div className="flex items-center justify-between pb-3.5 border-b border-emerald-500/15">
             <div>
-              <h3 className="font-display text-lg font-bold text-white">Bank Withdrawal</h3>
+              <h3 className="font-display text-lg font-bold text-white">Withdraw Funds</h3>
               <p className="text-[11px] text-emerald-200/65 mt-0.5">
-                Processed after Admin approval · Bonus excluded
+                UPI ID or Bank Account · Approved by Admin · Bonus excluded
               </p>
             </div>
             <button
@@ -1363,7 +1390,39 @@ export function WalletModals({
             </div>
           )}
 
-          <form onSubmit={handleWithdrawSubmit} noValidate className="mt-4 space-y-3.5">
+          {/* Withdrawal Method Switcher (Any One Accepted: UPI ID or Bank Account) */}
+          <div className="mt-4 grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-950/90 border border-emerald-500/20">
+            <button
+              type="button"
+              onClick={() => {
+                setWithdrawMethod('UPI');
+                setWithdrawError('');
+              }}
+              className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                withdrawMethod === 'UPI'
+                  ? 'bg-emerald-500 text-slate-950 shadow'
+                  : 'text-emerald-200/75 hover:text-white'
+              }`}
+            >
+              UPI ID
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setWithdrawMethod('BANK');
+                setWithdrawError('');
+              }}
+              className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                withdrawMethod === 'BANK'
+                  ? 'bg-emerald-500 text-slate-950 shadow'
+                  : 'text-emerald-200/75 hover:text-white'
+              }`}
+            >
+              Bank Account
+            </button>
+          </div>
+
+          <form onSubmit={handleWithdrawSubmit} noValidate className="mt-3.5 space-y-3.5">
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-medium text-emerald-200/85" htmlFor="withdrawAmt">
@@ -1405,73 +1464,122 @@ export function WalletModals({
               />
             </div>
 
-            <div>
-              <label
-                className="block text-xs font-medium text-emerald-200/85 mb-1.5"
-                htmlFor="withdrawHolder"
-              >
-                Account Holder Name <span className="text-rose-400">*</span>
-              </label>
-              <input
-                id="withdrawHolder"
-                type="text"
-                value={accountHolderName}
-                onChange={(e) => {
-                  setWithdrawError('');
-                  setAccountHolderName(e.target.value);
-                }}
-                placeholder="Full name as per bank passbook"
-                required
-                className="w-full bg-slate-950/85 border border-emerald-500/25 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-emerald-400/30 focus:outline-none focus:border-emerald-400"
-              />
-            </div>
+            {withdrawMethod === 'UPI' ? (
+              <>
+                <div>
+                  <label
+                    className="block text-xs font-medium text-emerald-200/85 mb-1.5"
+                    htmlFor="withdrawUpi"
+                  >
+                    Your UPI ID <span className="text-rose-400">*</span>
+                  </label>
+                  <input
+                    id="withdrawUpi"
+                    type="text"
+                    value={withdrawUpiId}
+                    onChange={(e) => {
+                      setWithdrawError('');
+                      setWithdrawUpiId(e.target.value.replace(/\s+/g, ''));
+                    }}
+                    placeholder="e.g. yourname@paytm or 9876543210@ybl"
+                    required
+                    className="w-full bg-slate-950/85 border border-emerald-500/25 rounded-xl px-3.5 py-2.5 text-sm font-mono-tabular text-white placeholder-emerald-400/30 focus:outline-none focus:border-emerald-400"
+                  />
+                </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label
-                  className="block text-xs font-medium text-emerald-200/85 mb-1.5"
-                  htmlFor="withdrawBankAcc"
-                >
-                  Bank Account Number <span className="text-rose-400">*</span>
-                </label>
-                <input
-                  id="withdrawBankAcc"
-                  type="tel"
-                  inputMode="numeric"
-                  maxLength={18}
-                  value={bankAccountNumber}
-                  onChange={(e) => {
-                    setWithdrawError('');
-                    setBankAccountNumber(e.target.value.replace(/\D/g, '').slice(0, 18));
-                  }}
-                  placeholder="9–18 digit A/C No."
-                  required
-                  className="w-full bg-slate-950/85 border border-emerald-500/25 rounded-xl px-3.5 py-2.5 text-sm font-mono-tabular text-white placeholder-emerald-400/30 focus:outline-none focus:border-emerald-400"
-                />
-              </div>
+                <div>
+                  <label
+                    className="block text-xs font-medium text-emerald-200/85 mb-1.5"
+                    htmlFor="withdrawUpiHolder"
+                  >
+                    Receiver Name (Optional)
+                  </label>
+                  <input
+                    id="withdrawUpiHolder"
+                    type="text"
+                    value={accountHolderName}
+                    onChange={(e) => {
+                      setWithdrawError('');
+                      setAccountHolderName(e.target.value);
+                    }}
+                    placeholder="Registered UPI holder name"
+                    className="w-full bg-slate-950/85 border border-emerald-500/25 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-emerald-400/30 focus:outline-none focus:border-emerald-400"
+                  />
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  <label
+                    className="block text-xs font-medium text-emerald-200/85 mb-1.5"
+                    htmlFor="withdrawHolder"
+                  >
+                    Account Holder Name <span className="text-rose-400">*</span>
+                  </label>
+                  <input
+                    id="withdrawHolder"
+                    type="text"
+                    value={accountHolderName}
+                    onChange={(e) => {
+                      setWithdrawError('');
+                      setAccountHolderName(e.target.value);
+                    }}
+                    placeholder="Full name as per bank passbook"
+                    required
+                    className="w-full bg-slate-950/85 border border-emerald-500/25 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-emerald-400/30 focus:outline-none focus:border-emerald-400"
+                  />
+                </div>
 
-              <div>
-                <label
-                  className="block text-xs font-medium text-emerald-200/85 mb-1.5"
-                  htmlFor="withdrawIfsc"
-                >
-                  IFSC Code <span className="text-rose-400">*</span>
-                </label>
-                <input
-                  id="withdrawIfsc"
-                  type="text"
-                  maxLength={11}
-                  value={ifscCode}
-                  onChange={(e) => {
-                    setWithdrawError('');
-                    setIfscCode(e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 11));
-                  }}
-                  placeholder="e.g. SBIN0001234"
-                  required
-                  className="w-full bg-slate-950/85 border border-emerald-500/25 rounded-xl px-3.5 py-2.5 text-sm font-mono-tabular uppercase text-white placeholder-emerald-400/30 focus:outline-none focus:border-emerald-400"
-                />
-              </div>
-            </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      className="block text-xs font-medium text-emerald-200/85 mb-1.5"
+                      htmlFor="withdrawBankAcc"
+                    >
+                      Bank Account Number <span className="text-rose-400">*</span>
+                    </label>
+                    <input
+                      id="withdrawBankAcc"
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={18}
+                      value={bankAccountNumber}
+                      onChange={(e) => {
+                        setWithdrawError('');
+                        setBankAccountNumber(e.target.value.replace(/\D/g, '').slice(0, 18));
+                      }}
+                      placeholder="9–18 digit A/C No."
+                      required
+                      className="w-full bg-slate-950/85 border border-emerald-500/25 rounded-xl px-3.5 py-2.5 text-sm font-mono-tabular text-white placeholder-emerald-400/30 focus:outline-none focus:border-emerald-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      className="block text-xs font-medium text-emerald-200/85 mb-1.5"
+                      htmlFor="withdrawIfsc"
+                    >
+                      IFSC Code <span className="text-rose-400">*</span>
+                    </label>
+                    <input
+                      id="withdrawIfsc"
+                      type="text"
+                      maxLength={11}
+                      value={ifscCode}
+                      onChange={(e) => {
+                        setWithdrawError('');
+                        setIfscCode(
+                          e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 11)
+                        );
+                      }}
+                      placeholder="e.g. SBIN0001234"
+                      required
+                      className="w-full bg-slate-950/85 border border-emerald-500/25 rounded-xl px-3.5 py-2.5 text-sm font-mono-tabular uppercase text-white placeholder-emerald-400/30 focus:outline-none focus:border-emerald-400"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
 
             {withdrawError && (
               <div className="text-xs font-medium text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2">
@@ -1812,9 +1920,11 @@ export function WalletModals({
                                   {p.accountHolderName ? `${p.accountHolderName} · ` : ''}
                                   {p.playerEmail} · +91 {p.playerMobile}
                                 </div>
-                                {p.type === 'WITHDRAW' && p.bankAccountNumber ? (
+                                {p.type === 'WITHDRAW' ? (
                                   <div className="text-[11px] text-amber-200/85 font-mono-tabular truncate">
-                                    Bank A/C: {p.bankAccountNumber} · IFSC: {p.ifscCode} · Ref: {p.referenceId} · {p.createdAt}
+                                    {p.bankAccountNumber
+                                      ? `Bank A/C: ${p.bankAccountNumber} · IFSC: ${p.ifscCode} · Ref: ${p.referenceId} · ${p.createdAt}`
+                                      : `UPI ID: ${p.upiId} · Ref: ${p.referenceId} · ${p.createdAt}`}
                                   </div>
                                 ) : (
                                   <div className="flex items-center gap-2 flex-wrap text-[11px] text-emerald-300/80 font-mono-tabular">

@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatedRupees } from './components/AnimatedRupees';
 import { CustomerServiceBot } from './components/CustomerServiceBot';
 import { LoginGate } from './components/LoginGate';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { PaymentHistoryPanel } from './components/PaymentHistoryPanel';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { RoomsDirectory } from './components/RoomsDirectory';
 import { SlotCabinet } from './components/SlotCabinet';
 import { ModalType, PlayerHistoryFilter, WalletModals } from './components/WalletModals';
@@ -26,6 +28,7 @@ import {
   ToastItem,
   UpiGatewayKey,
   WalletState,
+  WithdrawMethod,
 } from './types/arcade';
 import { launchConfetti } from './utils/confetti';
 import { formatRupees, roundRupees } from './utils/formatCurrency';
@@ -823,15 +826,19 @@ export default function App() {
   };
 
   const handleWithdrawRequest = (details: {
+    method: WithdrawMethod;
     amount: number;
-    accountHolderName: string;
-    bankAccountNumber: string;
-    ifscCode: string;
+    accountHolderName?: string;
+    upiId?: string;
+    bankAccountNumber?: string;
+    ifscCode?: string;
   }) => {
     const cleanAmount = Math.floor(details.amount);
-    const cleanHolder = details.accountHolderName.trim();
-    const cleanAcc = details.bankAccountNumber.replace(/\s+/g, '');
-    const cleanIfsc = details.ifscCode.trim().toUpperCase();
+    const isUpi = details.method === 'UPI';
+    const cleanHolder = (details.accountHolderName ?? '').trim();
+    const cleanUpi = (details.upiId ?? '').trim();
+    const cleanAcc = (details.bankAccountNumber ?? '').replace(/\s+/g, '');
+    const cleanIfsc = (details.ifscCode ?? '').trim().toUpperCase();
     const current = walletRef.current;
     const lockedBonus = Math.min(current.balance, Math.max(0, current.bonusBalance ?? 0));
     const withdrawable = Math.max(0, roundRupees(current.balance - lockedBonus));
@@ -844,6 +851,8 @@ export default function App() {
       );
       return;
     }
+
+    const payoutSummary = isUpi ? `UPI ${cleanUpi}` : `A/C ${cleanAcc} · IFSC ${cleanIfsc}`;
 
     soundEngine.playWalletAction();
     setWallet((prev) => {
@@ -859,11 +868,12 @@ export default function App() {
         playerEmail,
         playerMobile,
         type: 'WITHDRAW',
-        gateway: 'Bank Transfer',
-        upiId: `A/C ${cleanAcc} · IFSC ${cleanIfsc}`,
-        accountHolderName: cleanHolder,
-        bankAccountNumber: cleanAcc,
-        ifscCode: cleanIfsc,
+        gateway: isUpi ? 'UPI Vault' : 'Bank Transfer',
+        withdrawMethod: details.method,
+        upiId: isUpi ? cleanUpi : `A/C ${cleanAcc} · IFSC ${cleanIfsc}`,
+        accountHolderName: cleanHolder || undefined,
+        bankAccountNumber: isUpi ? undefined : cleanAcc,
+        ifscCode: isUpi ? undefined : cleanIfsc,
         amount: cleanAmount,
         referenceId: refId,
         status: 'PENDING',
@@ -871,7 +881,7 @@ export default function App() {
       };
       const entry = appendLedger(
         'WITHDRAW',
-        `Withdrawal Held (${playerAccountId} · A/C ${cleanAcc} · ${cleanIfsc})`,
+        `Withdrawal Held (${playerAccountId} · ${payoutSummary})`,
         -cleanAmount,
         nextBal
       );
@@ -882,7 +892,7 @@ export default function App() {
     });
     pushToast(
       `Withdrawal Requested (-₹${cleanAmount.toLocaleString()})`,
-      `A/C ${cleanAcc} · IFSC ${cleanIfsc} · Pending Admin Approval`,
+      `${payoutSummary} · Pending Admin Approval`,
       'amber'
     );
   };
@@ -962,9 +972,12 @@ export default function App() {
         };
       }
 
+      const targetPayoutLabel = target.bankAccountNumber
+        ? `A/C ${target.bankAccountNumber} · ${target.ifscCode ?? ''}`
+        : `UPI ${target.upiId}`;
       const entry = appendLedger(
         'WITHDRAW',
-        `Approved Withdrawal (${targetAccId ?? targetEmail} · A/C ${target.bankAccountNumber ?? ''} · ${target.ifscCode ?? ''})`,
+        `Approved Withdrawal (${targetAccId ?? targetEmail} · ${targetPayoutLabel})`,
         0,
         prev.balance
       );
@@ -1447,6 +1460,7 @@ export default function App() {
     return (
       <div className="antialiased selection:bg-emerald-500 selection:text-slate-950 min-h-screen">
         {toastStack}
+        <OfflineIndicator />
         <LoginGate onLogin={handleLogin} onOpenAdmin={() => setActiveModal('admin')} />
         {modals}
       </div>
@@ -1561,6 +1575,7 @@ export default function App() {
                     </span>
                   )}
                 </button>
+                <PWAInstallButton />
               </div>
             </div>
           </div>
@@ -1637,6 +1652,8 @@ export default function App() {
         onOpenHistory={(filter) => openPaymentHistory(filter ?? 'ALL', null)}
         onSendSupportNote={handleSendSupportNote}
       />
+
+      <OfflineIndicator />
 
       {modals}
     </div>

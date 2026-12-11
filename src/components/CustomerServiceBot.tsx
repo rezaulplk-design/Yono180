@@ -153,7 +153,7 @@ export function CustomerServiceBot({
           bonusBalance
         )} | Withdrawable Cash: ${formatRupees(
           withdrawableBalance
-        )}. Minimum withdrawal is ₹50 and requires Account Holder Name, Bank Account Number, and IFSC Code for Admin approval.`,
+        )}. Minimum withdrawal is ₹50 and accepts either UPI ID or Bank Account + IFSC Code for Admin approval.`,
         actions: [{ label: 'Open Withdraw', action: 'withdraw' }],
       };
     }

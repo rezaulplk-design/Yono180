@@ -112,10 +112,11 @@ export function PaymentHistoryPanel({
                         </span>
                       )}
                     </div>
-                    {p.type === 'WITHDRAW' && p.bankAccountNumber ? (
+                    {p.type === 'WITHDRAW' ? (
                       <div className="text-[11px] text-amber-200/80 font-mono-tabular mt-0.5 truncate">
-                        {p.createdAt} · A/C {p.bankAccountNumber} · IFSC {p.ifscCode} · Ref:{' '}
-                        {p.referenceId}
+                        {p.bankAccountNumber
+                          ? `${p.createdAt} · A/C ${p.bankAccountNumber} · IFSC ${p.ifscCode} · Ref: ${p.referenceId}`
+                          : `${p.createdAt} · UPI: ${p.upiId} · Ref: ${p.referenceId}`}
                       </div>
                     ) : (
                       <div className="flex items-center gap-2 flex-wrap text-[11px] text-emerald-300/70 font-mono-tabular mt-0.5">
